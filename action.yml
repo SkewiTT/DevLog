@@ -1,0 +1,35 @@
+name: Generate Dev Log
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: DevLog-Generator.py
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run generator script
+        run: python DevLog-Generator.py
+
+      - name: Upload Dev Log artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: DevLog/DevLog.md
+          archive: false
+          retention-days: 90
