@@ -1,35 +1,21 @@
-name: Generate Dev Log
+name: 'Generate Dev Log'
+description: 'Builds a DevLog.md from the git history of the calling repository and uploads it as an artifact'
 
-on:
-  workflow_dispatch:
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
 
-jobs:
-  generate:
-    runs-on: ubuntu-latest
+    - name: Run generator script
+      shell: bash
+      run: python "${{ github.action_path }}/DevLog-Generator.py"
 
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
-          sparse-checkout: DevLog-Generator.py
-          sparse-checkout-cone-mode: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Run generator script
-        run: python DevLog-Generator.py
-
-      - name: Upload Dev Log artifact
-        uses: actions/upload-artifact@v7
-        with:
-          path: DevLog/DevLog.md
-          archive: false
-          retention-days: 90
+    - name: Upload Dev Log artifact
+      uses: actions/upload-artifact@v7
+      with:
+        path: DevLog/DevLog.md
+        archive: false
+        retention-days: 90
